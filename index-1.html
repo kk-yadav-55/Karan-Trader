@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𝐓ʀᴇᴅᴀʀ 𝐊ᴀʀᴀɴ 👤 | Paper Trading</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel2: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --green: #00c853;
+  --green-dark: #00a844;
+  --red: #ff1744;
+  --red-dark: #d50000;
+  --gold: #ffd600;
+  --blue: #58a6ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* LOGIN */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #1a2332 0%, #0d1117 70%);
+}
+.login-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 36px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.login-box h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.6rem; text-align: center; margin-bottom: 6px;
+}
+.login-box .sub {
+  text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 8px;
+}
+.owner {
+  display: block; text-align: center;
+  background: #21262d; color: var(--gold);
+  padding: 6px 12px; border-radius: 20px;
+  font-size: 0.8rem; margin: 0 auto 24px; width: fit-content;
+}
+.form-g { margin-bottom: 16px; }
+.form-g label {
+  display: block; font-size: 0.75rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+}
+.form-g input {
+  width: 100%; padding: 12px 14px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 1rem;
+  font-family: inherit;
+}
+.form-g input:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(88,166,255,0.2);
+}
+.btn-login {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--green), #00e676);
+  border: none; border-radius: 10px;
+  color: #000; font-weight: 700; font-size: 1rem;
+  cursor: pointer; margin-top: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-login:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,200,83,0.35);
+}
+.login-note {
+  text-align: center; margin-top: 18px;
+  font-size: 0.8rem; color: var(--muted);
+}
+
+/* APP */
+#app { display: none; min-height: 100vh; flex-direction: column; }
+#app.show { display: flex; }
+
+/* TOP BAR */
+.topbar {
+  height: 56px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  position: sticky; top: 0; z-index: 100;
+}
+.brand {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700; font-size: 1.15rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.top-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.balance-pill {
+  background: #21262d;
+  border: 1px solid var(--border);
+  padding: 6px 16px; border-radius: 20px;
+  font-weight: 600; font-size: 0.95rem;
+}
+.balance-pill span { color: var(--gold); font-family: 'Orbitron', sans-serif; }
+.user-chip {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.9rem;
+}
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+}
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); padding: 6px 12px; border-radius: 8px;
+  font-size: 0.8rem; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+/* MAIN LAYOUT */
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px 1fr 300px;
+  gap: 0;
+  height: calc(100vh - 56px);
+}
+@media (max-width: 1000px) {
+  .main { grid-template-columns: 1fr; height: auto; }
+  .assets-panel, .trade-panel { max-height: 300px; }
+}
+
+/* ASSETS LEFT */
+.assets-panel {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+}
+.assets-panel h3 {
+  font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted);
+  margin-bottom: 10px; padding: 0 6px;
+}
+.asset-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; margin-bottom: 4px;
+  transition: background 0.15s;
+}
+.asset-item:hover { background: var(--panel2); }
+.asset-item.active {
+  background: #21262d;
+  border: 1px solid var(--border);
+}
+.asset-name { font-weight: 600; font-size: 0.9rem; }
+.asset-price { font-size: 0.85rem; text-align: right; }
+.asset-chg { font-size: 0.7rem; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+
+/* CHART CENTER */
+.chart-area {
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+.chart-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.chart-title {
+  font-weight: 700; font-size: 1.1rem;
+}
+.chart-title span { color: var(--muted); font-weight: 400; font-size: 0.85rem; margin-left: 8px; }
+.tf-row { display: flex; gap: 4px; }
+.tf {
+  padding: 5px 10px; border-radius: 6px;
+  background: transparent; border: 1px solid transparent;
+  color: var(--muted); font-size: 0.75rem; font-weight: 600;
+  cursor: pointer;
+}
+.tf.active, .tf:hover {
+  background: var(--panel2); color: var(--text);
+  border-color: var(--border);
+}
+.chart-box {
+  flex: 1; position: relative; min-height: 360px;
+  padding: 8px;
+}
+.chart-box canvas { width: 100% !important; height: 100% !important; }
+
+/* TRADE PANEL RIGHT */
+.trade-panel {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 16px;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.trade-panel h3 {
+  font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted); margin-bottom: 14px;
+}
+.live-price {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.8rem; font-weight: 700;
+  text-align: center; margin-bottom: 4px;
+}
+.live-chg {
+  text-align: center; font-size: 0.85rem; margin-bottom: 20px;
+}
+.section-label {
+  font-size: 0.75rem; color: var(--muted);
+  margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.amount-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+}
+.amount-row input {
+  flex: 1; text-align: center;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px;
+  color: var(--text); font-size: 1.1rem; font-weight: 600;
+  font-family: inherit;
+}
+.amt-btn {
+  width: 40px; height: 40px;
+  background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-size: 1.2rem; cursor: pointer;
+}
+.amt-btn:hover { background: #30363d; }
+.expiry-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+}
+.exp-btn {
+  padding: 8px 12px; border-radius: 8px;
+  background: var(--panel2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 0.8rem; font-weight: 600;
+  cursor: pointer;
+}
+.exp-btn.active {
+  background: #21262d; color: var(--text);
+  border-color: var(--blue);
+}
+.payout-box {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px; text-align: center;
+  margin-bottom: 16px;
+}
+.payout-box .pct {
+  font-size: 1.4rem; font-weight: 700; color: var(--green);
+}
+.payout-box .lbl { font-size: 0.75rem; color: var(--muted); }
+.dir-btns {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 20px;
+}
+.btn-up, .btn-down {
+  padding: 18px 12px; border: none; border-radius: 12px;
+  font-weight: 800; font-size: 1.1rem; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.btn-up {
+  background: linear-gradient(180deg, #00e676, var(--green));
+  color: #003d1a;
+}
+.btn-up:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,200,83,0.4);
+}
+.btn-down {
+  background: linear-gradient(180deg, #ff5252, var(--red));
+  color: #fff;
+}
+.btn-down:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255,23,68,0.4);
+}
+.btn-up small, .btn-down small {
+  font-size: 0.7rem; font-weight: 600; opacity: 0.85;
+}
+
+/* Active trades */
+.active-trades {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.active-trades h4 {
+  font-size: 0.7rem; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px;
+}
+.trade-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+.trade-card .row {
+  display: flex; justify-content: space-between; margin-bottom: 4px;
+}
+.trade-card .timer {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--gold); font-size: 0.95rem;
+}
+.trade-card.win { border-left: 3px solid var(--green); }
+.trade-card.loss { border-left: 3px solid var(--red); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #21262d; color: var(--text);
+  padding: 14px 20px; border-radius: 12px;
+  font-weight: 500; z-index: 9999;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s; border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok { border-left: 4px solid var(--green); }
+.toast.err { border-left: 4px solid var(--red); }
+
+.reset-bar {
+  background: linear-gradient(90deg, #ff1744, #d50000);
+  color: #fff; text-align: center;
+  padding: 8px; font-weight: 600; font-size: 0.85rem;
+  display: none;
+}
+
+.footer {
+  text-align: center; padding: 10px;
+  font-size: 0.75rem; color: var(--muted);
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>𝐓ʀᴇᴅᴀʀ 𝐊ᴀʀᴀɴ 👤</h1>
+    <p class="sub">Paper Trading • Demo Account</p>
+    <span class="owner">Owner: 𝐊ᴀʀᴀɴ 𝐘ᴀᴅᴀᴠ 😎</span>
+    <form id="loginForm">
+      <div class="form-g">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Any username" required>
+      </div>
+      <div class="form-g">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Any password" required>
+      </div>
+      <button type="submit" class="btn-login">Start Demo Trading</button>
+    </form>
+    <p class="login-note">Demo Balance ₹10,000 • No real money</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="reset-bar" id="resetBar">⚠️ Balance zero — Demo reset to ₹10,000</div>
+  <div class="topbar">
+    <div class="brand">𝐓ʀᴇᴅᴀʀ 𝐊ᴀʀᴀɴ 👤</div>
+    <div class="top-right">
+      <div class="balance-pill">Balance: <span id="bal">₹10,000.00</span></div>
+      <div class="user-chip">
+        <div class="avatar" id="av">U</div>
+        <span id="uname">User</span>
+        <button class="btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Assets -->
+    <div class="assets-panel">
+      <h3>Assets</h3>
+      <div id="assetList"></div>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-area">
+      <div class="chart-header">
+        <div class="chart-title" id="chartTitle">EUR/USD <span>OTC</span></div>
+        <div class="tf-row">
+          <button class="tf active" data-tf="1m">1m</button>
+          <button class="tf" data-tf="5m">5m</button>
+          <button class="tf" data-tf="15m">15m</button>
+          <button class="tf" data-tf="1h">1h</button>
+          <button class="tf" data-tf="1d">1D</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Trade -->
+    <div class="trade-panel">
+      <h3>Place Trade</h3>
+      <div class="live-price" id="price">1.08542</div>
+      <div class="live-chg up" id="chg">+0.00125 (0.12%)</div>
+
+      <div class="section-label">Investment (₹)</div>
+      <div class="amount-row">
+        <button class="amt-btn" onclick="chgAmt(-50)">−</button>
+        <input type="number" id="amount" value="100" min="10" max="5000" step="10">
+        <button class="amt-btn" onclick="chgAmt(50)">+</button>
+      </div>
+
+      <div class="section-label">Expiry Time</div>
+      <div class="expiry-row" id="expRow">
+        <button class="exp-btn active" data-sec="30">30s</button>
+        <button class="exp-btn" data-sec="60">1m</button>
+        <button class="exp-btn" data-sec="120">2m</button>
+        <button class="exp-btn" data-sec="300">5m</button>
+        <button class="exp-btn" data-sec="900">15m</button>
+      </div>
+
+      <div class="payout-box">
+        <div class="pct" id="payoutPct">+85%</div>
+        <div class="lbl">Potential Profit</div>
+        <div style="margin-top:6px;font-weight:600;" id="profitAmt">₹85.00</div>
+      </div>
+
+      <div class="dir-btns">
+        <button class="btn-up" onclick="placeTrade('UP')">
+          UP ▲
+          <small>Higher</small>
+        </button>
+        <button class="btn-down" onclick="placeTrade('DOWN')">
+          DOWN ▼
+          <small>Lower</small>
+        </button>
+      </div>
+
+      <div class="active-trades">
+        <h4>Active / Recent Trades</h4>
+        <div id="tradesList">
+          <div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:12px;">No active trades</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    © 2026 𝐓ʀᴇᴅᴀʀ 𝐊ᴀʀᴀɴ 👤 — Owner 𝐊ᴀʀᴀɴ 𝐘ᴀᴅᴀᴠ 😎 • Paper Trading Demo Only
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ASSETS = [
+  { id:'EURUSD', name:'EUR/USD', price:1.08542, change:0.00125, type:'OTC' },
+  { id:'GBPUSD', name:'GBP/USD', price:1.27480, change:-0.00085, type:'OTC' },
+  { id:'USDJPY', name:'USD/JPY', price:149.320, change:0.15, type:'OTC' },
+  { id:'BTCUSD', name:'BTC/USD', price:64250, change:320, type:'Crypto' },
+  { id:'ETHUSD', name:'ETH/USD', price:3450.5, change:-28.4, type:'Crypto' },
+  { id:'XAUUSD', name:'Gold', price:2385.60, change:12.40, type:'Commodity' },
+  { id:'RELIANCE', name:'RELIANCE', price:2850.00, change:12.50, type:'NSE' },
+  { id:'TCS', name:'TCS', price:3850.00, change:-18.25, type:'NSE' },
+  { id:'INFY', name:'INFY', price:1620.50, change:8.75, type:'NSE' },
+  { id:'NIFTY', name:'NIFTY 50', price:24580, change:95, type:'Index' }
+];
+
+let selected = ASSETS[0];
+let chart = null;
+let chartData = [];
+let currentTF = '1m';
+let balance = 10000;
+let user = null;
+let amount = 100;
+let expirySec = 30;
+let payout = 0.85;
+let activeTrades = [];
+let history = [];
+
+function init() {
+  const saved = localStorage.getItem('tredar_karan_v2');
+  if (saved) {
+    const d = JSON.parse(saved);
+    user = d.user;
+    balance = d.balance ?? 10000;
+    history = d.history || [];
+    showApp();
+  }
+
+  document.getElementById('loginForm').onsubmit = e => {
+    e.preventDefault();
+    const u = document.getElementById('username').value.trim();
+    if (!u) return;
+    user = { username: u };
+    balance = 10000;
+    history = [];
+    activeTrades = [];
+    save();
+    showApp();
+    toast('Welcome! Demo balance ₹10,000', 'ok');
+  };
+
+  document.querySelectorAll('.tf').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.tf').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      currentTF = b.dataset.tf;
+      genChart();
+      drawChart();
+    };
+  });
+
+  document.querySelectorAll('.exp-btn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.exp-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      expirySec = +b.dataset.sec;
+      updatePayoutUI();
+    };
+  });
+
+  document.getElementById('amount').oninput = () => {
+    amount = Math.max(10, +document.getElementById('amount').value || 10);
+    updatePayoutUI();
+  };
+
+  setInterval(simPrices, 1800);
+  setInterval(tickTrades, 250);
+  setInterval(() => { if (chart) appendPoint(); }, 1200);
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('uname').textContent = user.username;
+  document.getElementById('av').textContent = user.username[0].toUpperCase();
+  updateBal();
+  renderAssets();
+  selectAsset(ASSETS[0]);
+  renderTrades();
+}
+
+function logout() {
+  localStorage.removeItem('tredar_karan_v2');
+  location.reload();
+}
+
+function save() {
+  localStorage.setItem('tredar_karan_v2', JSON.stringify({
+    user, balance, history
+  }));
+}
+
+function updateBal() {
+  document.getElementById('bal').textContent = '₹' + balance.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function renderAssets() {
+  const el = document.getElementById('assetList');
+  el.innerHTML = '';
+  ASSETS.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'asset-item' + (a.id === selected.id ? ' active' : '');
+    const cls = a.change >= 0 ? 'up' : 'down';
+    const sign = a.change >= 0 ? '+' : '';
+    div.innerHTML = `
+      <div>
+        <div class="asset-name">${a.name}</div>
+        <div style="font-size:0.7rem;color:var(--muted)">${a.type}</div>
+      </div>
+      <div class="asset-price">
+        <div>${fmt(a.price)}</div>
+        <div class="asset-chg ${cls}">${sign}${fmt(a.change)}</div>
+      </div>`;
+    div.onclick = () => selectAsset(a);
+    el.appendChild(div);
+  });
+}
+
+function selectAsset(a) {
+  selected = a;
+  document.getElementById('chartTitle').innerHTML = a.name + ' <span>' + a.type + '</span>';
+  document.getElementById('price').textContent = fmt(a.price);
+  const cls = a.change >= 0 ? 'up' : 'down';
+  const pct = ((a.change / (a.price - a.change || 1)) * 100).toFixed(2);
+  document.getElementById('chg').className = 'live-chg ' + cls;
+  document.getElementById('chg').textContent = `${a.change >= 0 ? '+' : ''}${fmt(a.change)} (${a.change >= 0 ? '+' : ''}${pct}%)`;
+  renderAssets();
+  genChart();
+  drawChart();
+  updatePayoutUI();
+}
+
+function fmt(n) {
+  if (n >= 1000) return n.toLocaleString('en-IN', {maximumFractionDigits:2});
+  if (n >= 10) return n.toFixed(2);
+  return n.toFixed(5);
+}
+
+function simPrices() {
+  ASSETS.forEach(a => {
+    const vol = a.price * 0.0015;
+    const d = (Math.random() - 0.48) * vol;
+    a.price = Math.max(0.0001, +(a.price + d).toFixed(a.price > 100 ? 2 : 5));
+    a.change = +(a.change + d * 0.4).toFixed(a.price > 100 ? 2 : 5);
+  });
+  renderAssets();
+  const s = ASSETS.find(x => x.id === selected.id);
+  if (s) {
+    selected = s;
+    document.getElementById('price').textContent = fmt(s.price);
+    const cls = s.change >= 0 ? 'up' : 'down';
+    const pct = ((s.change / (s.price - s.change || 1)) * 100).toFixed(2);
+    document.getElementById('chg').className = 'live-chg ' + cls;
+    document.getElementById('chg').textContent = `${s.change >= 0 ? '+' : ''}${fmt(s.change)} (${s.change >= 0 ? '+' : ''}${pct}%)`;
+  }
+}
+
+function genChart() {
+  const pts = currentTF === '1d' ? 30 : 60;
+  const base = selected.price;
+  chartData = [];
+  let p = base * (0.98 + Math.random() * 0.02);
+  const now = Date.now();
+  const step = currentTF === '1m' ? 60000 : currentTF === '5m' ? 300000 : currentTF === '15m' ? 900000 : currentTF === '1h' ? 3600000 : 86400000;
+  for (let i = pts; i >= 0; i--) {
+    p = Math.max(0.0001, p + (Math.random() - 0.5) * base * 0.003);
+    const d = new Date(now - i * step);
+    let label;
+    if (currentTF === '1d') label = d.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+    else label = d.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+    chartData.push({ x: label, y: +p.toFixed(selected.price > 100 ? 2 : 5) });
+  }
+  chartData[chartData.length - 1].y = selected.price;
+}
+
+function drawChart() {
+  const ctx = document.getElementById('chart').getContext('2d');
+  if (chart) chart.destroy();
+  const isUp = selected.change >= 0;
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: chartData.map(d => d.x),
+      datasets: [{
+        data: chartData.map(d => d.y),
+        borderColor: isUp ? '#00c853' : '#ff1744',
+        backgroundColor: isUp ? 'rgba(0,200,83,0.08)' : 'rgba(255,23,68,0.08)',
+        borderWidth: 2,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        pointHoverRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: c => fmt(c.parsed.y) }
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { maxTicksLimit: 7, color: '#8b949e', font: { size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8b949e', font: { size: 10 }, callback: v => fmt(v) } }
+      },
+      interaction: { mode: 'nearest', axis: 'x', intersect: false }
+    }
+  });
+}
+
+function appendPoint() {
+  if (!chart || !chartData.length) return;
+  chartData[chartData.length - 1].y = selected.price;
+  chart.data.datasets[0].data = chartData.map(d => d.y);
+  chart.data.datasets[0].borderColor = selected.change >= 0 ? '#00c853' : '#ff1744';
+  chart.data.datasets[0].backgroundColor = selected.change >= 0 ? 'rgba(0,200,83,0.08)' : 'rgba(255,23,68,0.08)';
+  chart.update('none');
+}
+
+function chgAmt(d) {
+  amount = Math.max(10, Math.min(5000, amount + d));
+  document.getElementById('amount').value = amount;
+  updatePayoutUI();
+}
+
+function updatePayoutUI() {
+  // slightly better payout for longer expiry
+  payout = expirySec >= 300 ? 0.90 : expirySec >= 60 ? 0.87 : 0.85;
+  document.getElementById('payoutPct').textContent = '+' + Math.round(payout * 100) + '%';
+  document.getElementById('profitAmt').textContent = '₹' + (amount * payout).toFixed(2);
+}
+
+function placeTrade(dir) {
+  amount = Math.max(10, +document.getElementById('amount').value || 10);
+  if (amount > balance) {
+    toast('Insufficient balance!', 'err');
+    return;
+  }
+  if (activeTrades.filter(t => t.status === 'open').length >= 5) {
+    toast('Max 5 active trades', 'err');
+    return;
+  }
+
+  balance -= amount;
+  updateBal();
+
+  const entry = selected.price;
+  const trade = {
+    id: Date.now(),
+    asset: selected.name,
+    dir,
+    amount,
+    entry,
+    payout,
+    expirySec,
+    endsAt: Date.now() + expirySec * 1000,
+    status: 'open',
+    result: null
+  };
+  activeTrades.unshift(trade);
+  renderTrades();
+  toast(`${dir} ${selected.name} ₹${amount} • ${expirySec}s`, 'ok');
+  save();
+}
+
+function tickTrades() {
+  const now = Date.now();
+  let changed = false;
+  activeTrades.forEach(t => {
+    if (t.status !== 'open') return;
+    if (now >= t.endsAt) {
+      // settle
+      const current = ASSETS.find(a => a.name === t.asset)?.price ?? selected.price;
+      const won = (t.dir === 'UP' && current > t.entry) || (t.dir === 'DOWN' && current < t.entry);
+      t.status = 'closed';
+      t.result = won ? 'win' : 'loss';
+      t.exit = current;
+      if (won) {
+        const profit = t.amount * t.payout;
+        balance += t.amount + profit;
+        toast(`WIN +₹${profit.toFixed(2)}`, 'ok');
+      } else {
+        toast(`LOSS −₹${t.amount}`, 'err');
+      }
+      history.unshift({ ...t, time: new Date().toLocaleString('en-IN') });
+      if (history.length > 40) history.pop();
+      changed = true;
+      checkReset();
+    }
+  });
+  if (changed) {
+    updateBal();
+    save();
+  }
+  renderTrades();
+}
+
+function checkReset() {
+  if (balance <= 0) {
+    balance = 10000;
+    activeTrades = [];
+    history = [];
+    updateBal();
+    save();
+    document.getElementById('resetBar').style.display = 'block';
+    setTimeout(() => document.getElementById('resetBar').style.display = 'none', 5000);
+    toast('Account reset to ₹10,000 (Demo rule)', 'err');
+  }
+}
+
+function renderTrades() {
+  const el = document.getElementById('tradesList');
+  const open = activeTrades.filter(t => t.status === 'open');
+  const closed = activeTrades.filter(t => t.status === 'closed').slice(0, 6);
+  const list = [...open, ...closed];
+  if (!list.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.85rem;text-align:center;padding:12px;">No active trades</div>';
+    return;
+  }
+  el.innerHTML = '';
+  list.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'trade-card' + (t.result === 'win' ? ' win' : t.result === 'loss' ? ' loss' : '');
+    if (t.status === 'open') {
+      const left = Math.max(0, Math.ceil((t.endsAt - Date.now()) / 1000));
+      div.innerHTML = `
+        <div class="row"><strong>${t.dir} ${t.asset}</strong><span class="timer">${left}s</span></div>
+        <div class="row"><span>₹${t.amount}</span><span>@ ${fmt(t.entry)}</span></div>`;
+    } else {
+      const pnl = t.result === 'win' ? '+' + (t.amount * t.payout).toFixed(0) : '−' + t.amount;
+      div.innerHTML = `
+        <div class="row"><strong>${t.dir} ${t.asset}</strong><span class="${t.result==='win'?'up':'down'}">${t.result.toUpperCase()}</span></div>
+        <div class="row"><span>₹${t.amount}</span><span>${pnl}</span></div>`;
+    }
+    el.appendChild(div);
+  });
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type === 'ok' ? 'ok' : 'err') + ' show';
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+init();
+</script>
+</body>
+</html>
